@@ -41,6 +41,7 @@ struct DrawConfirmPopup: View {
                     row("bell.badge.fill", Palette.brand, t.runConfirmNotify)
                     row("lock.fill", Palette.pine, t.runConfirmFinal)
                     if draw.drawDate != nil { row("calendar", Palette.goldDark, t.runConfirmScheduled) }
+                    if let pairs = draw.exclusions, !pairs.isEmpty { row("heart.slash.fill", Palette.cranberryDark, t.runConfirmPairs(pairs.count)) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 

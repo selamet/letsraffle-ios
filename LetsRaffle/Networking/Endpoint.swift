@@ -99,6 +99,14 @@ enum API {
         Endpoint(method: .put, path: "draws/\(drawId)/schedule", body: UpdateScheduleRequest(drawDate: date), auth: .required)
     }
 
+    static func addExclusion(drawId: Int, participantIds: [Int]) -> Endpoint<ExclusionResponse> {
+        Endpoint(method: .post, path: "draws/\(drawId)/exclusions", body: ExclusionRequest(participantIds: participantIds), auth: .required)
+    }
+
+    static func deleteExclusion(drawId: Int, exclusionId: Int) -> Endpoint<EmptyResponse> {
+        Endpoint(method: .delete, path: "draws/\(drawId)/exclusions/\(exclusionId)", auth: .required)
+    }
+
     static func executeDraw(drawId: Int) -> Endpoint<ExecuteDrawResponse> {
         Endpoint(method: .post, path: "draws/\(drawId)/execute", auth: .required)
     }

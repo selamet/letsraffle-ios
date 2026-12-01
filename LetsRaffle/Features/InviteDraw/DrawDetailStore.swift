@@ -12,6 +12,7 @@ final class DrawDetailStore {
     private(set) var phase: Phase = .loading
     var actionError: String?
     var isWorking = false
+    var isSavingExclusion = false
 
     private let api: APIClient
 
@@ -31,7 +32,37 @@ final class DrawDetailStore {
 
     var canExecute: Bool {
         guard let draw else { return false }
-        return draw.status != .completed && draw.status != .inProgress && draw.participants.count >= Self.minimumParticipants
+        return draw.status != .completed && draw.status != .inProgress
+            && draw.participants.count >= Self.minimumParticipants && exclusionsFeasible
+    }
+
+    var exclusions: [DrawExclusion] { draw?.exclusions ?? [] }
+
+    /// False while the "keep apart" pairs leave no possible draw.
+    var exclusionsFeasible: Bool { draw?.exclusionsFeasible ?? true }
+
+    func addExclusion(_ a: Int, _ b: Int, _ t: Strings) async {
+        guard let draw else { return }
+        isSavingExclusion = true
+        defer { isSavingExclusion = false }
+        do {
+            _ = try await api.send(API.addExclusion(drawId: draw.id, participantIds: [a, b]))
+            await load(t)
+        } catch {
+            actionError = error.userMessage(t)
+        }
+    }
+
+    func removeExclusion(_ id: Int, _ t: Strings) async {
+        guard let draw else { return }
+        isSavingExclusion = true
+        defer { isSavingExclusion = false }
+        do {
+            _ = try await api.send(API.deleteExclusion(drawId: draw.id, exclusionId: id))
+            await load(t)
+        } catch {
+            actionError = error.userMessage(t)
+        }
     }
 
     var isEditable: Bool {
@@ -45,7 +76,9 @@ final class DrawDetailStore {
         if UserDefaults.standard.bool(forKey: "detailDemo") {
             draw = DrawDetail(id: 7, drawType: .dynamic, status: .active, inviteCode: inviteCode, requireAddress: false,
                               requirePhone: false, drawDate: UserDefaults.standard.bool(forKey: "confirmDemoScheduled") ? .now.addingTimeInterval(86_400) : nil,
-                              createdAt: .now, language: "TR", participants: Self.demoParticipants(UserDefaults.standard.integer(forKey: "confirmDemo")))
+                              createdAt: .now, language: "TR", participants: Self.demoParticipants(UserDefaults.standard.integer(forKey: "confirmDemo")),
+                              exclusions: UserDefaults.standard.bool(forKey: "exclusionsDemo") ? [DrawExclusion(id: 1, participantIds: [1, 2])] : nil,
+                              exclusionsFeasible: true)
             phase = .loaded
             return
         }
@@ -65,6 +98,8 @@ final class DrawDetailStore {
         self.draw = draw.removing(participant.id)
         do {
             _ = try await api.send(API.deleteParticipant(drawId: draw.id, participantId: participant.id))
+            // Their pairs went with them; refresh whether the draw can still run.
+            if draw.exclusions?.contains(where: { $0.participantIds.contains(participant.id) }) == true { await load(t) }
         } catch {
             actionError = error.userMessage(t)
             self.draw = draw
@@ -115,7 +150,9 @@ private extension DrawDetail {
             id: id, drawType: drawType, status: status, inviteCode: inviteCode,
             requireAddress: requireAddress, requirePhone: requirePhone, drawDate: drawDate,
             createdAt: createdAt, language: language,
-            participants: participants.filter { $0.id != participantId }
+            participants: participants.filter { $0.id != participantId },
+            exclusions: exclusions?.filter { !$0.participantIds.contains(participantId) },
+            exclusionsFeasible: exclusionsFeasible
         )
     }
 }

@@ -11,9 +11,51 @@ final class ManualDrawModel {
     var isSubmitting = false
     var submitError: String?
     var completedDrawId: Int?
+    /// Pairs of participants who must not draw each other.
+    private(set) var exclusions: [ExclusionPair] = []
+
+    struct ExclusionPair: Hashable {
+        let a: UUID
+        let b: UUID
+
+        init(_ a: UUID, _ b: UUID) {
+            (self.a, self.b) = a.uuidString < b.uuidString ? (a, b) : (b, a)
+        }
+
+        var key: String { "\(a.uuidString)|\(b.uuidString)" }
+    }
 
     var canRun: Bool {
-        participants.count >= Self.minimumParticipants && !isSubmitting
+        participants.count >= Self.minimumParticipants && !isSubmitting && exclusionsFeasible
+    }
+
+    /// Pairs whose two people are both still in the list.
+    var activeExclusions: [ExclusionPair] {
+        let ids = Set(participants.map(\.id))
+        return exclusions.filter { ids.contains($0.a) && ids.contains($0.b) }
+    }
+
+    var exclusionsFeasible: Bool {
+        guard participants.count >= Self.minimumParticipants, !activeExclusions.isEmpty else { return true }
+        return ExclusionMath.isPossible(count: participants.count, pairs: indexPairs)
+    }
+
+    private var indexPairs: [(Int, Int)] {
+        let index = Dictionary(uniqueKeysWithValues: participants.enumerated().map { ($1.id, $0) })
+        return activeExclusions.compactMap { pair in
+            guard let a = index[pair.a], let b = index[pair.b] else { return nil }
+            return (a, b)
+        }
+    }
+
+    func addExclusion(_ a: UUID, _ b: UUID) {
+        guard a != b else { return }
+        let pair = ExclusionPair(a, b)
+        if !exclusions.contains(pair) { exclusions.append(pair) }
+    }
+
+    func removeExclusion(key: String) {
+        exclusions.removeAll { $0.key == key }
     }
 
     /// Returns a validation error message for the add/edit sheet, if any.
@@ -46,6 +88,7 @@ final class ManualDrawModel {
 
     func remove(_ id: UUID) {
         participants.removeAll { $0.id == id }
+        exclusions.removeAll { $0.a == id || $0.b == id }
     }
 
     func makeRequest(language: AppLanguage) -> ManualDrawRequest {
@@ -53,7 +96,8 @@ final class ManualDrawModel {
             addressRequired: false,
             phoneNumberRequired: false,
             language: language.rawValue,
-            participants: participants
+            participants: participants,
+            exclusions: indexPairs.map { [$0.0, $0.1] }
         )
     }
 

@@ -38,6 +38,17 @@ extension Strings {
                                     "With only 3 people everyone can work out who got whom. You may want to wait for a few more.") }
     var runConfirmCancel: String { l("Vazgeç", "Not yet") }
 
+    // "Keep apart" pairs (letsraffle-api#82)
+    var exclusionsTitle: String { l("Birbirine çıkmasın", "Keep apart") }
+    var exclusionsSubtitle: String { l("Örneğin çiftler birbirine hediye almasın", "For example, couples don't buy for each other") }
+    func exclusionsCount(_ n: Int) -> String { l("Birbirine çıkmayacak çift: \(n)", "Pairs kept apart: \(n)") }
+    var exclusionsHint: String { l("Seçtiğin iki kişi çekilişte birbirine çıkmaz. Bunu sadece sen görürsün.", "The two people you pick won't draw each other. Only you can see this.") }
+    var exclusionsPick: String { l("Kişi seç", "Pick someone") }
+    var exclusionsAdd: String { l("Birbirine çıkmasın", "Keep these two apart") }
+    func exclusionsRemove(_ a: String, _ b: String) -> String { l("\(a) ve \(b) eşleşmesini kaldır", "Remove the pair \(a) and \(b)") }
+    var exclusionsImpossible: String { l("Bu seçimlerle şu an çekiliş yapılamıyor. Bir çifti kaldır ya da birkaç kişi daha ekle.", "The draw can't run with these pairs right now. Remove a pair or add a few more people.") }
+    func runConfirmPairs(_ n: Int) -> String { l("\(n) çift birbirine çıkmayacak", n == 1 ? "1 pair won't draw each other" : "\(n) pairs won't draw each other") }
+
     // First-launch notification welcome
     var welcomeEyebrow: String { l("Mutlu Yıllar", "Happy New Year") }
     var welcomeTitle: String { l("Sana güzel\u{00A0}dileklerimiz var\u{00A0}💌", "We have kind wishes for\u{00A0}you\u{00A0}💌") }
