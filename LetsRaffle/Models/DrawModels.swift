@@ -54,6 +54,24 @@ struct DrawDetail: Decodable, Identifiable, Equatable {
     let createdAt: Date
     let language: String
     let participants: [Participant]
+    /// Added by letsraffle-api#82; absent on older servers.
+    var exclusions: [DrawExclusion]? = nil
+    var exclusionsFeasible: Bool? = nil
+}
+
+/// Two participants who must not draw each other (letsraffle-api#82).
+struct DrawExclusion: Codable, Identifiable, Equatable, Hashable {
+    let id: Int
+    let participantIds: [Int]
+}
+
+struct ExclusionResponse: Decodable, Equatable {
+    let exclusion: DrawExclusion
+    let exclusionsFeasible: Bool
+}
+
+struct ExclusionRequest: Encodable {
+    let participantIds: [Int]
 }
 
 /// `GET /draws/join/{invite_code}` (public).
@@ -90,6 +108,8 @@ struct ManualDrawRequest: Encodable {
     let phoneNumberRequired: Bool
     let language: String
     let participants: [ParticipantInput]
+    /// Index pairs into `participants` who must not draw each other.
+    var exclusions: [[Int]] = []
 }
 
 struct DynamicDrawRequest: Encodable {

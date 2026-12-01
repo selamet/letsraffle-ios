@@ -31,7 +31,7 @@ struct DrawDetailView: View {
         .task {
             await store.load(t)
             #if DEBUG
-            if UserDefaults.standard.integer(forKey: "confirmDemo") > 0 { confirmExecute = true }
+            if UserDefaults.standard.integer(forKey: "confirmDemo") > 0, !UserDefaults.standard.bool(forKey: "detailOnly") { confirmExecute = true }
             #endif
         }
         .fullScreenCover(isPresented: $showDrawing) {
@@ -130,6 +130,31 @@ struct DrawDetailView: View {
                         .foregroundStyle(Palette.ter)
                         .frame(maxWidth: .infinity)
                 }
+            }
+
+            if store.isEditable && draw.participants.count >= 2 {
+                Section {
+                    ExclusionsCard(
+                        people: draw.participants.map { ExclusionPerson(id: String($0.id), name: $0.fullName) },
+                        chips: store.exclusions.compactMap { e in
+                            guard e.participantIds.count == 2 else { return nil }
+                            return ExclusionChip(id: String(e.id), a: String(e.participantIds[0]), b: String(e.participantIds[1]))
+                        },
+                        feasible: store.exclusionsFeasible,
+                        busy: store.isSavingExclusion,
+                        onAdd: { a, b in
+                            guard let a = Int(a), let b = Int(b) else { return }
+                            Task { await store.addExclusion(a, b, t) }
+                        },
+                        onRemove: { id in
+                            guard let id = Int(id) else { return }
+                            Task { await store.removeExclusion(id, t) }
+                        }
+                    )
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                .listRowSeparator(.hidden)
             }
         }
         .listStyle(.insetGrouped)
@@ -302,7 +327,8 @@ struct DrawDetailView: View {
                     .buttonStyle(PrimaryButtonStyle(isLoading: store.isWorking))
                     .disabled(!store.canExecute || store.isWorking)
                     .accessibilityIdentifier("detail.execute")
-                Text(store.canExecute ? (draw.drawDate != nil ? t.readyForDrawMsg : "") : t.minHint)
+                Text(store.canExecute ? (draw.drawDate != nil ? t.readyForDrawMsg : "")
+                     : (draw.participants.count >= DrawDetailStore.minimumParticipants && !store.exclusionsFeasible ? t.exclusionsImpossible : t.minHint))
                     .font(AppFont.body(12, .bold))
                     .foregroundStyle(Palette.sub)
                     .multilineTextAlignment(.center)

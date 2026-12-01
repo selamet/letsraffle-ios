@@ -103,6 +103,20 @@ struct ManualDrawView: View {
                     }
                 }
                 .animation(.spring(duration: 0.3), value: model.participants)
+
+                if model.participants.count >= 2 {
+                    ExclusionsCard(
+                        people: model.participants.map { ExclusionPerson(id: $0.id.uuidString, name: $0.fullName) },
+                        chips: model.activeExclusions.map { ExclusionChip(id: $0.key, a: $0.a.uuidString, b: $0.b.uuidString) },
+                        feasible: model.exclusionsFeasible,
+                        onAdd: { a, b in
+                            guard let a = UUID(uuidString: a), let b = UUID(uuidString: b) else { return }
+                            model.addExclusion(a, b)
+                        },
+                        onRemove: { model.removeExclusion(key: $0) }
+                    )
+                    .padding(.top, 4)
+                }
             }
         } bottom: {
             bottomBar
@@ -158,6 +172,12 @@ struct ManualDrawView: View {
                     Spacer(minLength: 0)
                 }
                 .animation(.spring(duration: 0.3), value: count)
+            }
+            if count >= minimum && !model.exclusionsFeasible {
+                Text(t.exclusionsImpossible)
+                    .font(AppFont.body(12.5, .bold))
+                    .foregroundStyle(Palette.amberText)
+                    .multilineTextAlignment(.center)
             }
             Button(t.runDraw) {
                 Task { await model.submit(api: session.api, language: settings.language, t) }
