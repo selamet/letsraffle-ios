@@ -7,6 +7,7 @@ extension DrawStatus {
         case .inProgress: t.statusInProgress
         case .completed: t.statusCompleted
         case .cancelled: t.statusCancelled
+        case .notCompleted: t.statusNotCompleted
         case .unknown: "—"
         }
     }
@@ -16,7 +17,7 @@ extension DrawStatus {
         case .active: Palette.greenText
         case .inProgress: Palette.amberText
         case .completed: Palette.sub
-        case .cancelled, .unknown: Palette.ter
+        case .cancelled, .notCompleted, .unknown: Palette.ter
         }
     }
 
@@ -25,7 +26,7 @@ extension DrawStatus {
         case .active: Palette.greenSoft
         case .inProgress: Palette.amberSoft
         case .completed: Color(light: 0xF1E6DC, dark: 0x3A2A2A)
-        case .cancelled, .unknown: Palette.sep
+        case .cancelled, .notCompleted, .unknown: Palette.sep
         }
     }
 }

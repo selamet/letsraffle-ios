@@ -10,6 +10,7 @@ enum DrawStatus: String, Codable {
     case inProgress = "in_progress"
     case completed
     case cancelled
+    case notCompleted = "not_completed"
     case unknown
 
     init(from decoder: Decoder) throws {

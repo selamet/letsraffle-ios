@@ -173,6 +173,7 @@ extension Strings {
         statusInProgress: "In Progress",
         statusCompleted: "Completed",
         statusCancelled: "Cancelled",
+        statusNotCompleted: "Not completed",
         typeInvite: "Invite Link",
         typeManual: "Manual",
 
