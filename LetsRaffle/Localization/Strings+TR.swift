@@ -173,6 +173,7 @@ extension Strings {
         statusInProgress: "Devam Ediyor",
         statusCompleted: "Tamamlandı",
         statusCancelled: "İptal Edildi",
+        statusNotCompleted: "Tamamlanmadı",
         typeInvite: "Davet Linki",
         typeManual: "Manuel",
 

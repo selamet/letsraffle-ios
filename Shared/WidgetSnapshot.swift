@@ -20,7 +20,7 @@ struct WidgetSnapshot: Codable, Equatable {
         let name: String
         let isInvite: Bool
         let participantCount: Int
-        /// Backend status raw value (`active`, `in_progress`, `completed`, `cancelled`).
+        /// Backend status raw value (`active`, `in_progress`, `completed`, `cancelled`, `not_completed`).
         let status: String
     }
 
@@ -77,10 +77,10 @@ struct WidgetStrings {
             ? WidgetStrings(nextDraw: "Next draw", daysLeft: "days left", today: "Today!", match: "Your match",
                             tapToReveal: "Tap to reveal", activeDraws: "My Active Draws", noDraws: "No draws yet",
                             invite: "Invite Link", manual: "Manual",
-                            statuses: ["active": "Active", "in_progress": "In Progress", "completed": "Completed", "cancelled": "Cancelled"])
+                            statuses: ["active": "Active", "in_progress": "In Progress", "completed": "Completed", "cancelled": "Cancelled", "not_completed": "Not completed"])
             : WidgetStrings(nextDraw: "Sonraki çekiliş", daysLeft: "gün kaldı", today: "Bugün!", match: "Eşleşmen",
                             tapToReveal: "Göstermek için dokun", activeDraws: "Aktif Etkinliklerim", noDraws: "Henüz çekiliş yok",
                             invite: "Davet Linki", manual: "Manuel",
-                            statuses: ["active": "Aktif", "in_progress": "Devam Ediyor", "completed": "Tamamlandı", "cancelled": "İptal"])
+                            statuses: ["active": "Aktif", "in_progress": "Devam Ediyor", "completed": "Tamamlandı", "cancelled": "İptal", "not_completed": "Tamamlanmadı"])
     }
 }

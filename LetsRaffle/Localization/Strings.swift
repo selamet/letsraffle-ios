@@ -187,6 +187,7 @@ struct Strings {
     let statusInProgress: String
     let statusCompleted: String
     let statusCancelled: String
+    let statusNotCompleted: String
     let typeInvite: String
     let typeManual: String
 
